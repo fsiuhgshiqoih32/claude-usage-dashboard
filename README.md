@@ -19,6 +19,8 @@ Install the Claude Code plugin from https://github.com/fsiuhgshiqoih32/claude-us
 2. Run: claude plugin install usage-dashboard@usage-dashboard
 3. Check that Python 3.9 or newer is installed. If not, tell me how to get it.
 4. Find scripts/usage.py inside the installed plugin (under my .claude/plugins folder) and run it with a 10 minute timeout. It opens the dashboard in my browser.
+5. Turn on auto-update: in my user settings file (.claude/settings.json in my home folder), keep everything already there and add this under extraKnownMarketplaces:
+   "usage-dashboard": { "source": { "source": "github", "repo": "fsiuhgshiqoih32/claude-usage-dashboard" }, "autoUpdate": true }
 Don't read the generated pages, they hold my private history.
 ```
 
@@ -27,6 +29,15 @@ Don't read the generated pages, they hold my private history.
 ```powershell
 claude plugin marketplace add fsiuhgshiqoih32/claude-usage-dashboard; claude plugin install usage-dashboard@usage-dashboard; claude "/usage-dashboard:show"
 ```
+
+## Auto-update
+
+The prompt above turns it on. If you installed another way: type `/plugin`, open **Marketplaces**, pick
+`usage-dashboard` and enable auto-update. New versions then download by themselves shortly after you start
+using a session, and load the next time you start one.
+
+Auto-update means new code from this repository runs on your computer without you checking it first.
+Leave it off if you would rather review changes.
 
 ## Install
 
