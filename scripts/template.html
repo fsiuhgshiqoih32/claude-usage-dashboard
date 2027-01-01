@@ -41,12 +41,36 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 .scroll{max-height:520px;overflow:auto}#sessions th{cursor:pointer;position:sticky;top:0;background:var(--card)}
 #sessions tr[data-sid]{cursor:pointer}#sessions tr[data-sid]:hover{background:var(--empty)}
 #detail:not(:empty){border:1px solid var(--bar);border-radius:10px;padding:12px;margin-bottom:12px}
+
+/* layout */
+:root{color-scheme:light dark}body{line-height:1.45}#records td{white-space:normal}nav{scrollbar-width:none}main{max-width:1200px;padding:0 20px 48px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{letter-spacing:-.02em}header p{margin:0}header a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;display:inline-block;background:var(--card)}
+.filters{margin:0;gap:2px;background:var(--empty);padding:3px;border-radius:10px}
+.filters button{border:0;background:none;border-radius:8px}.filters button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003;font-weight:600}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--ink2);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--bar);font-weight:600}
+button:hover{filter:brightness(1.08)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.sub{font-size:12px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.tile{padding:12px 14px}.tile b{font-size:21px;letter-spacing:-.01em}.k{font-size:12px}
+.tile:nth-child(-n+4){grid-column:span 1;border-top:3px solid var(--bar)}.tile:nth-child(-n+4) b{font-size:34px}
+.tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:14px;align-items:start}
+.tab[hidden]{display:none}.tab>.card{margin:0;min-width:0;padding:18px;border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.tab>.wide{grid-column:1/-1}.card h2{font-size:14px;font-weight:600}
+.tab>.card>table{display:table}.tall{max-height:440px;overflow:auto}
+tbody tr:hover{background:var(--empty)}th{font-size:12px}
+@media (max-width:700px){.tile:nth-child(-n+4) b{font-size:26px}}
 </style>
 <main>
-<h1>Claude usage</h1>
-<div class="sub" id="made"></div>
-<p><a href="gallery.html" style="color:inherit">All photos Claude has seen</a> · <a href="live.html" style="color:inherit">Live view</a></p>
+<header>
+<div class="head"><div><h1>Claude usage</h1><div class="sub" id="made"></div></div>
 <div class="filters" id="filters"></div>
+<p><a href="gallery.html">Photos</a> <a href="live.html">Live view</a></p></div>
+<nav id="tabs" role="tablist"></nav>
+</header>
 <div class="tiles" id="tiles"></div>
 <div class="card"><h2>Day by day</h2><div class="pick" id="metrics"></div><div id="days"></div></div>
 <div class="card"><h2>Calendar (darker is more)</h2><div id="calendar"></div></div>
@@ -294,10 +318,10 @@ function show(name){
   const rows = D.rows.filter(RANGES[name]);
   const t = rows.reduce(add, blank());
   const sids = new Set(rows.map(r=>r[3]));
-  const tiles = [["Total tokens",t.total],["API price",t.cost,money],["Output (written by Claude)",t.out],["of which thinking",t.think],
+  const tiles = [["Total tokens",t.total],["API price",t.cost,money],["Working time, all sessions",t.active,v=>(v/3600).toFixed(1)+" h"],["Your messages",t.prompts],["Output (written by Claude)",t.out],["of which thinking",t.think],
     ["Fresh input",t.inp],["Cache write",t.cw],["Cache read",t.cr],["Served from cache",0,()=>pct(t.cr,t.inp+t.cw+t.cr)],
-    ["Replies",t.n],["Sessions",sids.size],["Your messages",t.prompts],["Words in your messages",t.words],
-    ["Working time, all sessions",t.active,v=>(v/3600).toFixed(1)+" h"],["Tool calls",t.tools],["Failed tool calls",t.errors],
+    ["Replies",t.n],["Sessions",sids.size],["Words in your messages",t.words],
+    ["Tool calls",t.tools],["Failed tool calls",t.errors],
     ["Lines written",t.added],["Lines replaced",t.removed],["Used by subagents",0,()=>pct(t.sub,t.total)],["Context compactions",t.compacts],["Times you interrupted",t.stops]];
   $("tiles").innerHTML = tiles.map(([k,v,f])=>`<div class="tile" title="${full(v)}"><span class="k">${k}</span><b>${(f||short)(v)}</b></div>`).join("");
 
@@ -369,6 +393,31 @@ $("find").oninput = sessions; $("csv").onclick = csv;
 $("sessions").onclick = e => { const h=e.target.closest("[data-col]"), r=e.target.closest("[data-sid]");
   if(h){ const i=+h.dataset.col; sortUp = i===sortBy ? !sortUp : i<2; sortBy=i; sessions(); } else if(r) detail(r.dataset.sid); };
 $("detail").onclick = e => { if(e.target.id==="dclose") $("detail").innerHTML=""; };
+// sort the cards into tabs; each is found by something inside it
+const TABS = {"Overview":["tiles","days","calendar","daycard","running","records"],"Activity":["punch","kinds","context"],
+  "Models and cost":["split","stack","tree","compare","models","folders","effort"],"Sessions":["sessions"],
+  "Tools and files":["tools","programs","reads","searches","files","types","mcp","skills","sites"],"Seen":["shots"]};
+const WIDE = ["running","records","tiles","days","calendar","daycard","punch","kinds","tree","compare","models","folders","sessions","shots"];
+const old = [...document.querySelectorAll("main>.two")], foot = document.querySelector("main>p.sub");
+function openTab(name){
+  for(const b of $("tabs").children) b.setAttribute("aria-selected", b.textContent===name);
+  for(const d of document.querySelectorAll(".tab")) d.hidden = d.dataset.tab!==name;
+  history.replaceState(null,"","#"+encodeURIComponent(name));
+}
+for(const [name,ids] of Object.entries(TABS)){
+  const box = document.createElement("div"); box.className="tab"; box.dataset.tab=name;
+  for(const id of ids){
+    const el = id==="tiles"||id==="daycard" ? $(id) : $(id).closest(".card");
+    if(WIDE.includes(id)) el.classList.add("wide");
+    if(["tools","programs","reads","searches","files","types","mcp","skills","sites","models","folders"].includes(id)) el.classList.add("tall");
+    box.append(el);
+  }
+  document.querySelector("main").insertBefore(box, foot);
+  const b=document.createElement("button"); b.textContent=name; b.setAttribute("role","tab"); b.onclick=()=>{openTab(name); scrollTo(0,0);}; $("tabs").append(b);
+}
+old.forEach(e=>e.remove());
 show("All time");
+const wanted = decodeURIComponent(location.hash.slice(1));
+openTab(TABS[wanted]?wanted:"Overview");
 </script>
 </html>
