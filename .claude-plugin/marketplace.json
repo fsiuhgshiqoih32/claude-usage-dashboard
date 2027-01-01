@@ -1,0 +1,8 @@
+{
+  "name": "usage-dashboard",
+  "owner": { "name": "fsiuhgshiqoih32" },
+  "description": "Local usage dashboard for Claude Code.",
+  "plugins": [
+    { "name": "usage-dashboard", "source": "./", "description": "Dashboard, live view and photo gallery for your Claude Code history." }
+  ]
+}

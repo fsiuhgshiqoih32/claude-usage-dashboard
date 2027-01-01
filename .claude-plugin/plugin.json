@@ -1,0 +1,8 @@
+{
+  "name": "usage-dashboard",
+  "version": "1.0.0",
+  "description": "A local dashboard of your Claude Code usage: tokens, API price, charts, sessions, a live view and every image Claude has seen.",
+  "license": "MIT",
+  "author": { "name": "fsiuhgshiqoih32" },
+  "repository": "https://github.com/fsiuhgshiqoih32/claude-usage-dashboard"
+}

@@ -1,0 +1,9 @@
+# generated files hold private history: never commit them
+*.html
+!scripts/template.html
+!scripts/gallery_template.html
+cache*.json
+/photos/
+/seen/
+*.tmp
+__pycache__/
