@@ -6,8 +6,10 @@ See what you and Claude Code have been doing, from the history already on your c
 - Charts: day by day, calendar (click a day to open it), weekday and hour, models, folders, tool activity
 - A model comparison: price and output per reply, thinking share, cache share
 - Every session, searchable and sortable, with its tools, files and programs, and CSV export
-- A live view of what Claude is reading, running and seeing
+- A live view that updates as Claude works: commands, code changes, output, messages and screenshots
 - A gallery of every image Claude has seen
+
+Pictures are shown as small, quick previews if the Python add-on Pillow is installed (`pip install pillow`). Without it everything still works, with full-size pictures.
 
 ## Quick install
 

@@ -17,6 +17,7 @@ figure img{width:100%;height:150px;object-fit:contain;background:#000;border-rad
 #big div{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px;flex-wrap:wrap}
 #big a{color:#fff}
 </style>
+<p><a href="live.html" style="color:inherit">Live view</a> &nbsp; <a href="usage.html" style="color:inherit">Dashboard</a></p>
 <h1>Every photo Claude has seen</h1>
 <div class="sub" id="count"></div>
 <div class="bar">
@@ -36,7 +37,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const when = t => t ? new Date(t).toLocaleString() : "";
 const day = t => { const d=new Date(t); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
-const SIZE = 200;
+const SIZE = 100;
+// the live view serves small previews; opened as a file, the page has only the full pictures
+const PREVIEW = location.protocol==="http:" ? "thumb/" : "photos/";
 let list = D, page = 0, at = 0, oldest = false;
 
 function options(id, col, all){
@@ -52,7 +55,7 @@ function filter(){
 function draw(){
   const pages = Math.max(1, Math.ceil(list.length/SIZE));
   $("count").textContent = `${list.length.toLocaleString()} of ${D.length.toLocaleString()} photos. Run /usage-dashboard:photos again to add new ones.`;
-  $("grid").innerHTML = list.slice(page*SIZE,(page+1)*SIZE).map((r,i)=>`<figure><img loading="lazy" src="photos/${r[3]}" data-i="${page*SIZE+i}" alt="${esc(r[1])}"><figcaption><b>${esc(r[1])}</b> · ${esc(when(r[0]))}<br>${esc(r[4])}<br>${esc(r[2])}</figcaption></figure>`).join("");
+  $("grid").innerHTML = list.slice(page*SIZE,(page+1)*SIZE).map((r,i)=>`<figure><img loading="lazy" decoding="async" src="${PREVIEW}${r[3]}" data-i="${page*SIZE+i}" alt="${esc(r[1])}"><figcaption><b>${esc(r[1])}</b> · ${esc(when(r[0]))}<br>${esc(r[4])}<br>${esc(r[2])}</figcaption></figure>`).join("");
   for(const p of document.querySelectorAll(".pager")){
     p.innerHTML = `<button data-p="0">First</button><button data-p="${Math.max(0,page-1)}">Back</button><span>Page ${page+1} of ${pages}</span><button data-p="${Math.min(pages-1,page+1)}">Forward</button><button data-p="${pages-1}">Last</button>`;
   }

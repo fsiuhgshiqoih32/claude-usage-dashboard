@@ -2,8 +2,10 @@
 *.html
 !scripts/template.html
 !scripts/gallery_template.html
+!scripts/live_page.html
 cache*.json
 /photos/
 /seen/
 *.tmp
 __pycache__/
+/thumbs/
