@@ -9,6 +9,25 @@ See what you and Claude Code have been doing, from the history already on your c
 - A live view of what Claude is reading, running and seeing
 - A gallery of every image Claude has seen
 
+## Quick install
+
+**Easiest: paste this into Claude Code.**
+
+```text
+Install the Claude Code plugin from https://github.com/fsiuhgshiqoih32/claude-usage-dashboard and open it for me.
+1. Run: claude plugin marketplace add fsiuhgshiqoih32/claude-usage-dashboard
+2. Run: claude plugin install usage-dashboard@usage-dashboard
+3. Check that Python 3.9 or newer is installed. If not, tell me how to get it.
+4. Find scripts/usage.py inside the installed plugin (under my .claude/plugins folder) and run it with a 10 minute timeout. It opens the dashboard in my browser.
+Don't read the generated pages, they hold my private history.
+```
+
+**Or run this in PowerShell** (needs the `claude` command):
+
+```powershell
+claude plugin marketplace add fsiuhgshiqoih32/claude-usage-dashboard; claude plugin install usage-dashboard@usage-dashboard; claude "/usage-dashboard:show"
+```
+
 ## Install
 
 You need [Claude Code](https://claude.com/claude-code) and Python 3.9 or newer. In Claude Code, type:
